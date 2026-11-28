@@ -6,7 +6,7 @@ Automatically reply to item price checks using available pricing addons and the 
 
 Classic Era, active Classic seasons, Burning Crusade Classic, WoW Forever, Mists Classic, and Retail/Mainline.
 
-Providers must support the client you are playing. Price Answer checks for their APIs and skips unavailable functions or data. Oribos Exchange is used only on Retail/Mainline.
+Providers must support the client you are playing. Price Answer checks for their APIs and skips unavailable functions or data. Oribos Exchange is supported on Retail/Mainline and WoW Forever.
 
 ## Price priority
 
@@ -17,7 +17,7 @@ Each selected price category independently tries these providers in order:
 3. Auctioneer.
 4. AuctionMaster.
 5. Auctionator.
-6. Oribos Exchange (Retail/Mainline only).
+6. Oribos Exchange (Retail/Mainline and WoW Forever).
 
 Missing, zero, invalid, or failed price queries fall through to the next provider for that category. One reply can therefore contain prices from several providers. Classic Era without an active season does not query TSM for prices. Blizzard also identifies Hardcore and Fresh realms as seasons; they receive TSM priority when the client reports an active season.
 
@@ -41,11 +41,13 @@ Use the **Price categories** tab to select which values to include. Region marke
 | Auctioneer | Minimum buyout, daily average, 3- and 7-day averages through its Simple statistics module; aggregate market value through its public API |
 | AuctionMaster | Lowest buyout and market price |
 | Auctionator | Minimum buyout |
-| Oribos Exchange | Four-day realm median and regional median |
+| Oribos Exchange | Three-day realm median and regional median |
 
 Provider statistics are not interchangeable. Replies name the provider and use its actual metric: for example, AuctionMaster's market price is labeled **Market Value**, rather than claiming it is a 14-day average. TSM's and YAAHA's localized source descriptions are used when available. TSM also supplies translations for recognized external Auctioneer, Auctionator, and Oribos Exchange sources, including on nonseasonal Classic Era where native TSM prices are excluded. When TSM or a description is unavailable, Price Answer uses its own translations. YAAHA's breakdown value covers disenchanting, prospecting, and milling, per input item. YAAHA-only source selections use YAAHA's descriptions and are hidden when those descriptions are unavailable.
 
 The Oribos Exchange realm category can also supply the market-value fallback. If both selections resolve to that same observation, it appears only once. Auctionator does not fill market or historical categories with its minimum buyout.
+
+Oribos Exchange updates every three days. Price Answer reads the installed data on each request.
 
 Amounts are multiplied by the requested quantity. Item links are preserved for providers that support equipment variants; YAAHA's public price functions accept item IDs. Availability depends on each provider's scans, downloaded data, known recipes, and supported client APIs.
 

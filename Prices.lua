@@ -4,7 +4,8 @@ local PriceAnswer = addon.PriceAnswer
 local L = LibStub("AceLocale-3.0"):GetLocale("PriceAnswer")
 local MERCHANT = MERCHANT
 local SELL_PRICE = SELL_PRICE
-local isStandard = WOW_PROJECT_ID == WOW_PROJECT_MAINLINE
+local isOribosClient = WOW_PROJECT_ID == WOW_PROJECT_MAINLINE
+	or (WOW_PROJECT_CAMELOT and WOW_PROJECT_ID == WOW_PROJECT_CAMELOT)
 
 -- Keep the original keys so existing source selections survive the provider change.
 local categories = {
@@ -17,7 +18,7 @@ local categories = {
 	{ key = "dbhistorical", label = "60-Day Market Value", tsm = "dbhistorical", yaaha = "bimonthlyMarketValue" },
 	{ key = "dbregionmarketavg", label = "Region Market Value", tsm = "dbregionmarketavg", oe = "region", regional = true },
 	{ key = "dbregionhistorical", label = "Region Historical Value", tsm = "dbregionhistorical", regional = true },
-	{ key = "oerealm", label = "4-Day Realm Median", oe = "market", retail = true },
+	{ key = "oerealm", label = "3-Day Realm Median", oe = "market", oribosOnly = true },
 	{ key = "crafting", label = "Crafting Cost", tsm = "crafting", yaaha = "crafting" },
 	{ key = "destroy", label = "Disenchant/Mill/Prospect Value", tsm = "destroy", yaaha = "breakdown" },
 	{ key = "vendorsell", globalLabel = SELL_PRICE }
@@ -81,14 +82,14 @@ local function externalCategoryDescription(category)
 		local description = externalDescription("atrvalue")
 		if description then return description end
 	end
-	if isStandard and category.oe and OEMarketInfo then
+	if isOribosClient and category.oe and OEMarketInfo then
 		return externalDescription(category.oe == "market" and "oerealm" or "oeregion")
 	end
 	return nil
 end
 
 local function categoryAvailable(category, tsmAllowed)
-	return (not category.retail or isStandard) and (not category.regional or tsmAllowed)
+	return (not category.oribosOnly or isOribosClient) and (not category.regional or tsmAllowed)
 end
 
 -- Keep options in the same order as prices without duplicating the category list.
@@ -123,7 +124,7 @@ function PriceAnswer:GetPrices(itemID, itemLink, itemString)
 	local atr = Auctionator and Auctionator.API and Auctionator.API.v1
 	local simple = auctioneer and call(auctioneer.GetModule, "Stat", "Simple")
 	local simplePrices = simple and call(simple.GetPriceArray, itemLink or itemID)
-	local oe = isStandard and call(OEMarketInfo, itemLink or itemID, {})
+	local oe = isOribosClient and call(OEMarketInfo, itemLink or itemID, {})
 	local tsmAllowed = useTSM()
 	if tsmAllowed and tsm then
 		local converted = call(tsm.ToItemString, itemLink or itemID)
