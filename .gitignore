@@ -21,6 +21,7 @@ Thumbs.db
 *.lua.old
 
 # Test output/logs
+/tests/
 *.log
 # Local validation dependencies and Python caches
 .validation/

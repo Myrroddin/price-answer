@@ -123,8 +123,9 @@ local function extractLink(text)
 	local first, last = text:find("|Hitem:%d+[^|]*|h.-|h")
 	if not first or not last then return nil end
 	local before, after = text:sub(1, first - 1), text:sub(last + 1)
-	-- Include the color wrapper when present, so providers receive the original link.
-	local color = before:match("|c%x%x%x%x%x%x%x%x$")
+	-- Keep both hex and named colors (including Forever/Standard's |cnIQn:)
+	-- with the link, rather than mistaking them for quantity or question text.
+	local color = before:match("|c%x%x%x%x%x%x%x%x$") or before:match("|cn[%w_]+:$")
 	if color then first = first - #color; before = before:sub(1, -#color - 1) end
 	if after:sub(1, 2) == "|r" then last = last + 2; after = after:sub(3) end
 	-- Multiple links, other hyperlink types, and literal placeholders are ambiguous.
